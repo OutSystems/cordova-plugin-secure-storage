@@ -1,3 +1,10 @@
+## [2.6.8-OS35]
+
+### 2026-12-02
+
+- fix(android): update OSKeystoreLib-Android to 1.2.1 (#53)
+
+
 ## [2.6.8-OS34]
 
 ### 2026-10-23
