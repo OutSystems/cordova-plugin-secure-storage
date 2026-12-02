@@ -7,6 +7,30 @@ const projectDirPath = process.env.CAPACITOR_ROOT_DIR;
 
 if (platform == 'android') {
     fixAndroidAzureRepository();
+    addTestFlatDirRepository();
+}
+
+/**
+ * Test build only: let the root build.gradle find the library AAR that ships inside this plugin.
+ */
+function addTestFlatDirRepository() {
+    const gradleFilePath = path.resolve(projectDirPath, 'android/build.gradle');
+    const libsDir = path.resolve(projectDirPath, 'node_modules/cordova-plugin-secure-storage/src/android/libs');
+    let gradleContent = fs.readFileSync(gradleFilePath, 'utf8');
+    if (gradleContent.includes(libsDir)) {
+        return;
+    }
+    const allprojectsStart = gradleContent.indexOf('allprojects {');
+    const repositoriesStart = gradleContent.indexOf('repositories {', allprojectsStart);
+    if (allprojectsStart === -1 || repositoriesStart === -1) {
+        console.warn('\t[WARNING] Could not find allprojects { repositories { ... } } block. Unable to add flatDir repository');
+        return;
+    }
+    const insertAt = repositoriesStart + 'repositories {'.length;
+    const flatDirBlock = `\n        flatDir {\n            dirs "${libsDir}"\n        }`;
+    gradleContent = gradleContent.slice(0, insertAt) + flatDirBlock + gradleContent.slice(insertAt);
+    fs.writeFileSync(gradleFilePath, gradleContent, 'utf8');
+    console.log('\t[SUCCESS] Added flatDir repository for the library AAR to the root build.gradle.');
 }
 
 /**
