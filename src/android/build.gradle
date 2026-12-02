@@ -17,9 +17,16 @@ repositories {
     }
 }
 
+// Test build only. Cordova builds copy the <lib-file> to libs/. Capacitor builds don't, so fall back to
+// the AAR inside the plugin package in node_modules.
+def osKeystoreAar = file("libs/OSKeystoreLib-release.aar")
+if (!osKeystoreAar.exists()) {
+    osKeystoreAar = file("${rootDir}/../node_modules/cordova-plugin-secure-storage/src/android/libs/OSKeystoreLib-release.aar")
+}
+
 dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha03")
     implementation("androidx.biometric:biometric:1.1.0")
-    implementation files("libs/OSKeystoreLib-release.aar")
+    implementation files(osKeystoreAar)
    
 }
