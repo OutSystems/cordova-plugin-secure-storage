@@ -28,5 +28,8 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha03")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation files(osKeystoreAar)
+    // Test build only: Tink 1.5.0 references this annotation but doesn't ship it, and R8 in the Capacitor Release
+    // build fails on the missing class.
+    implementation("com.google.errorprone:error_prone_annotations:2.18.0")
    
 }
