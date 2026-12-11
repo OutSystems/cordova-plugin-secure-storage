@@ -23,3 +23,12 @@ dependencies {
     implementation("com.github.outsystems:oskeystore-android:1.2.1@aar")
    
 }
+
+// Cordova apps only get this file, so it writes its own R8 rules where clean won't remove them.
+// Tink, from security-crypto, references annotation classes that aren't in the app.
+def r8Rules = new File(rootDir, '.gradle/cordova-plugin-secure-storage-rules.pro')
+r8Rules.parentFile.mkdirs()
+r8Rules.text = '''-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.concurrent.**
+'''
+android.buildTypes.release.proguardFile(r8Rules)
